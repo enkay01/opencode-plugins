@@ -26,7 +26,7 @@
     "@opencode-ai/plugin": ">=1.0.0"
   },
   "scripts": {
-    "build": "bun run --cwd plugins/vision-hierarchy build",
-    "typecheck": "bun run --cwd plugins/vision-hierarchy typecheck"
+    "plugin:build": "bun run --cwd plugins/vision-hierarchy build",
+    "plugin:typecheck": "bun run --cwd plugins/vision-hierarchy typecheck"
   }
 }
