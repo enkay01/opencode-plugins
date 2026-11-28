@@ -184,7 +184,7 @@ class VisionSidecarService:
             overlays.append(
                 {
                     "view": idx + 1,
-                    "filename": f"view_{idx + 1}_matched.png",
+                    "filename": f"view_{idx + 1}_matched.jpg",
                     "data_b64": render_overlay(
                         img,
                         ana,

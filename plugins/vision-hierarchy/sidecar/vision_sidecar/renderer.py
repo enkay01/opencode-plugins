@@ -26,13 +26,13 @@ PALETTE: list[tuple[int, int, int]] = [
 ]
 
 
-def _encode_png_b64(image: Image.Image) -> str:
+def _encode_jpeg_b64(image: Image.Image, quality: int = 82) -> str:
     buf = io.BytesIO()
-    image.save(buf, format="PNG", optimize=True)
+    image.convert("RGB").save(buf, format="JPEG", quality=quality, optimize=True)
     return base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-def _fit_display_size(image: Image.Image, max_side: int = 768) -> Image.Image:
+def _fit_display_size(image: Image.Image, max_side: int = 640) -> Image.Image:
     w, h = image.size
     if max(w, h) <= max_side:
         return image.convert("RGBA")
@@ -80,8 +80,8 @@ def render_overlay(
     label_override: dict[str, str] | None = None,
     color_index_override: dict[str, int] | None = None,
 ) -> str:
-    """Render Set-of-Mark group overlay (with optional query spotlighting) as base64 PNG."""
-    base = _fit_display_size(image, max_side=768)
+    """Render Set-of-Mark group overlay (with optional query spotlighting) as base64 JPEG."""
+    base = _fit_display_size(image, max_side=640)
     w, h = base.size
     overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
@@ -159,14 +159,14 @@ def render_overlay(
             _draw_badge(draw, cx, cy, lbl, color, w, h)
 
     composed = Image.alpha_composite(base, overlay).convert("RGB")
-    return _encode_png_b64(composed)
+    return _encode_jpeg_b64(composed)
 
 
 def _crop_bbox(
     image: Image.Image,
     bbox_norm: tuple[float, float, float, float],
     pad: float = 0.06,
-    max_side: int = 640,
+    max_side: int = 448,
 ) -> str:
     w, h = image.size
     x1, y1, x2, y2 = bbox_norm
@@ -184,7 +184,7 @@ def _crop_bbox(
             (max(1, int(crop.width * scale)), max(1, int(crop.height * scale))),
             Image.Resampling.LANCZOS,
         )
-    return _encode_png_b64(crop)
+    return _encode_jpeg_b64(crop)
 
 
 def slice_auto_crops(
@@ -199,7 +199,7 @@ def slice_auto_crops(
         for idx, det in enumerate(analysis.detections[:max_crops]):
             crops.append(
                 {
-                    "filename": f"crop_{idx + 1}_{det.label.replace(' ', '_')}.png",
+                    "filename": f"crop_{idx + 1}_{det.label.replace(' ', '_')}.jpg",
                     "reason": f"query match: {det.label} ({det.score:.2f})",
                     "bbox_norm": [round(v, 3) for v in det.bbox_norm],
                     "data_b64": _crop_bbox(image, det.bbox_norm),
@@ -215,7 +215,7 @@ def slice_auto_crops(
     for g in candidates[:max_crops]:
         crops.append(
             {
-                "filename": f"crop_{g.group_id}.png",
+                "filename": f"crop_{g.group_id}.jpg",
                 "reason": f"high-detail region {g.group_id} ({g.area_pct:.1f}% area)",
                 "bbox_norm": [round(v, 3) for v in g.bbox_norm],
                 "data_b64": _crop_bbox(image, g.bbox_norm),
@@ -233,7 +233,7 @@ def crop_by_id(
         if g.group_id.upper() == norm_id:
             return {
                 "id": g.group_id,
-                "filename": f"crop_{g.group_id}.png",
+                "filename": f"crop_{g.group_id}.jpg",
                 "bbox_norm": [round(v, 3) for v in g.bbox_norm],
                 "data_b64": _crop_bbox(image, g.bbox_norm),
             }
@@ -241,7 +241,7 @@ def crop_by_id(
             if c.comp_id.upper() == norm_id:
                 return {
                     "id": c.comp_id,
-                    "filename": f"crop_{c.comp_id}.png",
+                    "filename": f"crop_{c.comp_id}.jpg",
                     "bbox_norm": [round(v, 3) for v in c.bbox_norm],
                     "data_b64": _crop_bbox(image, c.bbox_norm),
                 }

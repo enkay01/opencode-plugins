@@ -45,6 +45,7 @@ class SidecarClient {
       stdio: ["pipe", "pipe", "pipe"],
       env: { ...process.env }
     });
+    child.stderr.resume();
     const rl = readline.createInterface({ input: child.stdout });
     rl.on("line", (line) => {
       const trimmed = line.trim();
@@ -77,6 +78,11 @@ class SidecarClient {
     });
     this.proc = child;
     return child;
+  }
+  warmup() {
+    try {
+      this.ensureStarted();
+    } catch {}
   }
   async call(method, params = {}, timeoutMs = 120000) {
     const child = this.ensureStarted();
@@ -123,11 +129,11 @@ function resolveSidecarDir() {
 function resolveImagePath(inputPath, directory) {
   return path2.isAbsolute(inputPath) ? inputPath : path2.resolve(directory, inputPath);
 }
-function pngContent(base64, name) {
+function jpegContent(base64, name) {
   return {
     type: "file",
-    uri: `data:image/png;base64,${base64}`,
-    mime: "image/png",
+    uri: `data:image/jpeg;base64,${base64}`,
+    mime: "image/jpeg",
     name
   };
 }
@@ -135,18 +141,19 @@ var openVisionPlugin = Plugin.define({
   id: "open-vision",
   async setup(context) {
     const client = new SidecarClient(resolveSidecarDir());
+    client.warmup();
     const workDir = String(context.location.directory);
     const registration = await context.tool.transform((tools) => {
       tools.add({
         name: "vision_inspect",
-        description: "Analyze an image with a local hierarchical vision encoder (DINOv3/DINOv2 + GroundingDINO + optional Depth Anything V2). Returns a Set-of-Mark overlay PNG, auto-crops of query-matched or dense regions, and a structured region/occlusion table.",
+        description: "Analyze an image with a local hierarchical vision encoder (DINOv2/DINOv3 + GroundingDINO + optional Depth Anything V2). Returns a Set-of-Mark overlay, auto-crops, and a structured region/occlusion table. If you can already see the image or know candidate objects, pass them in 'query' on the first call so labels and crops are bound in one pass instead of calling vision_inspect twice.",
         input: {
           type: "object",
           properties: {
             path: { type: "string", description: "Path to the image file" },
             query: {
               type: "string",
-              description: "Optional text query or comma-separated objects to spotlight and crop"
+              description: "Comma-separated objects to label, spotlight, and crop via GroundingDINO. Pass this on the first call whenever you already know candidate objects."
             },
             granularity: {
               type: "string",
@@ -187,8 +194,8 @@ var openVisionPlugin = Plugin.define({
                 type: "text",
                 text: JSON.stringify({ ...res.summary, attached_crops: cropNotes }, null, 2)
               },
-              pngContent(res.overlay_b64, "overlay.png"),
-              ...res.crops.map((c) => pngContent(c.data_b64, c.filename))
+              jpegContent(res.overlay_b64, "overlay.jpg"),
+              ...res.crops.map((c) => jpegContent(c.data_b64, c.filename))
             ],
             metadata: { title: `Vision inspect: ${path2.basename(absPath)}` }
           };
@@ -226,7 +233,7 @@ var openVisionPlugin = Plugin.define({
           return {
             content: [
               { type: "text", text: JSON.stringify(res.summary, null, 2) },
-              pngContent(res.overlay_b64, "overlay_regrouped.png")
+              jpegContent(res.overlay_b64, "overlay_regrouped.jpg")
             ],
             metadata: {
               title: `Vision regroup (${args.tau ?? args.granularity ?? "fine"}): ${path2.basename(absPath)}`
@@ -261,7 +268,7 @@ var openVisionPlugin = Plugin.define({
                 type: "text",
                 text: JSON.stringify({ id: res.id, bbox_norm: res.bbox_norm, filename: res.filename }, null, 2)
               },
-              pngContent(res.data_b64, res.filename)
+              jpegContent(res.data_b64, res.filename)
             ],
             metadata: { title: `Vision crop ${res.id}: ${path2.basename(absPath)}` }
           };
@@ -305,7 +312,7 @@ var openVisionPlugin = Plugin.define({
           return {
             content: [
               { type: "text", text: JSON.stringify(res.summary, null, 2) },
-              ...res.overlays.map((o) => pngContent(o.data_b64, o.filename))
+              ...res.overlays.map((o) => jpegContent(o.data_b64, o.filename))
             ],
             metadata: { title: `Vision match views (${absPaths.length} frames)` }
           };

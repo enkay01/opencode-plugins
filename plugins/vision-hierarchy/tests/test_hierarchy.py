@@ -91,9 +91,10 @@ def test_inspect_regroup_crop_and_occlusion(tmp_path: Path) -> None:
     assert summary["spotlight_ids"], "Expected pillar group to be spotlighted"
     assert len(res["crops"]) == 1
 
-    # Verify overlay is a valid PNG
-    raw_png = base64.b64decode(res["overlay_b64"])
-    decoded = Image.open(io.BytesIO(raw_png))
+    # Verify overlay is a valid compact JPEG
+    raw_jpg = base64.b64decode(res["overlay_b64"])
+    decoded = Image.open(io.BytesIO(raw_jpg))
+    assert decoded.format == "JPEG"
     assert decoded.size == (256, 256)
 
     # Verify depth was aggregated per group
@@ -137,3 +138,22 @@ def test_cross_view_matching(tmp_path: Path) -> None:
         positions = {v["view"]: v["position"] for v in obj["views"]}
         assert set(positions.keys()) == {1, 2}
         assert positions[1] != positions[2]
+
+
+def test_default_encoder_selection(monkeypatch) -> None:
+    from vision_sidecar.backends.encoder import (
+        DEFAULT_FALLBACK_ENCODER,
+        DEFAULT_PREFERRED_ENCODER,
+        resolve_default_encoder,
+    )
+
+    monkeypatch.delenv("VISION_ENCODER_MODEL", raising=False)
+    monkeypatch.delenv("HF_TOKEN", raising=False)
+    monkeypatch.delenv("HUGGING_FACE_HUB_TOKEN", raising=False)
+    assert resolve_default_encoder() == DEFAULT_FALLBACK_ENCODER
+
+    monkeypatch.setenv("HF_TOKEN", "hf_test_token")
+    assert resolve_default_encoder() == DEFAULT_PREFERRED_ENCODER
+
+    monkeypatch.setenv("VISION_ENCODER_MODEL", "custom/encoder")
+    assert resolve_default_encoder() == "custom/encoder"

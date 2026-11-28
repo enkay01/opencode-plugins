@@ -60,6 +60,9 @@ export class SidecarClient {
       }
     );
 
+    // Drain stderr so torch/transformers warnings never fill the pipe buffer.
+    child.stderr.resume();
+
     const rl = readline.createInterface({ input: child.stdout });
     rl.on("line", (line) => {
       const trimmed = line.trim();
@@ -96,6 +99,14 @@ export class SidecarClient {
 
     this.proc = child;
     return child;
+  }
+
+  warmup(): void {
+    try {
+      this.ensureStarted();
+    } catch {
+      // Ignore eager warmup failures; call() will surface errors if invoked.
+    }
   }
 
   async call<T>(

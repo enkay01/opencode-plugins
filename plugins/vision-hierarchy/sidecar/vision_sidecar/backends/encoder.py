@@ -13,6 +13,16 @@ DEFAULT_PREFERRED_ENCODER = "facebook/dinov3-vits16-pretrain-lvd1689m"
 DEFAULT_FALLBACK_ENCODER = "facebook/dinov2-with-registers-small"
 
 
+def resolve_default_encoder() -> str:
+    """Pick the default encoder without triggering a gated-model failure on cold start."""
+    explicit = os.environ.get("VISION_ENCODER_MODEL")
+    if explicit:
+        return explicit
+    if os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN"):
+        return DEFAULT_PREFERRED_ENCODER
+    return DEFAULT_FALLBACK_ENCODER
+
+
 @dataclass(frozen=True)
 class PatchGridResult:
     """Dense, L2-normalized patch embeddings on a 2D spatial grid."""
@@ -51,9 +61,7 @@ class DinoPatchEncoder:
         fallback_model_id: str = DEFAULT_FALLBACK_ENCODER,
         input_size: int = 512,
     ) -> None:
-        self._requested_model_id = model_id or os.environ.get(
-            "VISION_ENCODER_MODEL", DEFAULT_PREFERRED_ENCODER
-        )
+        self._requested_model_id = model_id or resolve_default_encoder()
         self._fallback_model_id = fallback_model_id
         self._input_size = input_size
         self._device = select_device()
