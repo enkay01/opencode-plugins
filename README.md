@@ -42,8 +42,8 @@ The encoder sits behind the `PatchEncoderBackend` protocol in `plugins/vision-hi
 
 ```bash
 bun install
-bun run typecheck
-bun run build
+bun run plugin:typecheck
+bun run plugin:build
 bun run --cwd plugins/vision-hierarchy sidecar:sync
 bun run --cwd plugins/vision-hierarchy test:python
 ```
