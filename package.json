@@ -1,0 +1,36 @@
+{
+  "name": "opencode-plugins",
+  "version": "0.1.0",
+  "description": "OpenCode plugins, including local HiT-style hierarchical vision preprocessing for unmodified vision models.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/enkay01/opencode-plugins.git"
+  },
+  "main": "./plugins/vision-hierarchy/dist/index.js",
+  "exports": {
+    ".": "./plugins/vision-hierarchy/dist/index.js",
+    "./vision-hierarchy": "./plugins/vision-hierarchy/dist/index.js"
+  },
+  "files": [
+    "plugins/vision-hierarchy/dist",
+    "plugins/vision-hierarchy/src",
+    "plugins/vision-hierarchy/sidecar/pyproject.toml",
+    "plugins/vision-hierarchy/sidecar/uv.lock",
+    "plugins/vision-hierarchy/sidecar/vision_sidecar",
+    "README.md",
+    "LICENSE"
+  ],
+  "workspaces": [
+    "plugins/*"
+  ],
+  "peerDependencies": {
+    "@opencode-ai/plugin": ">=1.0.0"
+  },
+  "scripts": {
+    "build": "bun run --filter '*' build",
+    "typecheck": "bun run --filter '*' typecheck",
+    "prepare": "bun run build"
+  }
+}
