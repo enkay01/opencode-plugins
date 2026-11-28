@@ -22,14 +22,11 @@
     "README.md",
     "LICENSE"
   ],
-  "workspaces": [
-    "plugins/*"
-  ],
   "peerDependencies": {
     "@opencode-ai/plugin": ">=1.0.0"
   },
   "scripts": {
-    "build": "bun run --filter '*' build",
-    "typecheck": "bun run --filter '*' typecheck"
+    "build": "bun run --cwd plugins/vision-hierarchy build",
+    "typecheck": "bun run --cwd plugins/vision-hierarchy typecheck"
   }
 }
