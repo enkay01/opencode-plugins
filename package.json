@@ -1,7 +1,7 @@
 {
   "name": "opencode-plugins",
-  "version": "0.1.0",
-  "description": "OpenCode plugins, including local HiT-style hierarchical vision preprocessing for unmodified vision models.",
+  "version": "0.1.1",
+  "description": "OpenCode v2 plugins, including open-vision local hierarchical vision preprocessing.",
   "license": "MIT",
   "type": "module",
   "repository": {
@@ -11,7 +11,7 @@
   "main": "./plugins/vision-hierarchy/dist/index.js",
   "exports": {
     ".": "./plugins/vision-hierarchy/dist/index.js",
-    "./vision-hierarchy": "./plugins/vision-hierarchy/dist/index.js"
+    "./open-vision": "./plugins/vision-hierarchy/dist/index.js"
   },
   "files": [
     "plugins/vision-hierarchy/dist",
@@ -23,7 +23,7 @@
     "LICENSE"
   ],
   "peerDependencies": {
-    "@opencode-ai/plugin": ">=1.0.0"
+    "@opencode/plugin": ">=2.0.0"
   },
   "scripts": {
     "plugin:build": "bun run --cwd plugins/vision-hierarchy build",

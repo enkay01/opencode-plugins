@@ -1,18 +1,19 @@
 {
-  "name": "@opencode-plugins/vision-hierarchy",
-  "version": "0.1.0",
+  "name": "open-vision",
+  "version": "0.1.1",
   "type": "module",
   "main": "./dist/index.js",
   "scripts": {
-    "build": "bun build src/index.ts --outdir dist --target bun --external @opencode-ai/plugin",
+    "build": "bun build src/index.ts --outdir dist --target bun --external @opencode/plugin --external effect",
     "typecheck": "tsc --noEmit",
     "sidecar:sync": "uv sync --directory sidecar --extra dev",
     "test:python": "uv run --directory sidecar pytest ../tests -q"
   },
-  "dependencies": {
-    "@opencode-ai/plugin": "^1.18.30"
+  "peerDependencies": {
+    "@opencode/plugin": ">=2.0.0"
   },
   "devDependencies": {
+    "@opencode/plugin": "^2.2.7",
     "@types/node": "^22.0.0",
     "typescript": "^5.7.0"
   }

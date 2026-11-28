@@ -2,7 +2,7 @@
 
 Plugins for [OpenCode](https://opencode.ai).
 
-## `vision-hierarchy`
+## `open-vision`
 
 A local vision preprocessing plugin inspired by Hierarchical Diffusion Transformers (HiT, [arXiv:2611.22962](https://arxiv.org/abs/2611.22962)). It runs locally on Apple Silicon (MPS), CUDA, or CPU and returns standard PNG overlays, native-resolution crops, and compact JSON tables so any hosted vision model (Claude, Gemini, GPT) gets structured 2D and 3D cues without modifying or retraining the model.
 
