@@ -30,7 +30,6 @@
   },
   "scripts": {
     "build": "bun run --filter '*' build",
-    "typecheck": "bun run --filter '*' typecheck",
-    "prepare": "bun run build"
+    "typecheck": "bun run --filter '*' typecheck"
   }
 }
